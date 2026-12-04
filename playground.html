@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JOLT Playground · JOLT Guide</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Test JOLT specs in the browser and see, key by key, what each part of the spec reads from the input and writes to the output.">
+<link rel="icon" type="image/webp" href="icon.webp">
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --line: #dde1e7; --text: #1d2330; --muted: #6b7380;
+    --sel: #ffd84d; --sel-soft: #fff3bf; --add: #d3f5dc; --add-b: #2f9e44; --chg: #ffe8cc; --chg-b: #e8590c;
+    --rem: #ffe3e3; --rem-b: #e03131; --accent: #1c7ed6; --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, "Segoe UI", sans-serif; color: var(--text); background: var(--bg);
+         height: 100vh; display: flex; flex-direction: column; }
+  header { display: flex; gap: 10px; align-items: center; padding: 8px 14px; background: #1f2937; color: #fff; flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0 12px 0 0; font-weight: 600; }
+  header a { color: #a5d8ff; font-size: 13px; text-decoration: none; }
+  header a:hover { text-decoration: underline; }
+  header label { font-size: 12px; color: #cbd5e1; display: flex; gap: 6px; align-items: center; }
+  header select, header input { font: inherit; font-size: 13px; padding: 3px 6px; border-radius: 4px; border: 1px solid #475569; max-width: 260px; }
+  button { font: inherit; font-size: 13px; padding: 3px 10px; border-radius: 4px; border: 1px solid #94a3b8; background: #fff; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  #status { margin-left: auto; font-size: 12px; color: #cbd5e1; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #status.err { color: #ffa8a8; }
+  #about { padding: 6px 14px; font-size: 13px; background: #e7f0fb; border-bottom: 1px solid var(--line); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  #about b { font-weight: 600; }
+  #about .muted { color: var(--muted); }
+  main { flex: 1; display: grid; grid-template-columns: minmax(320px, 1.15fr) 1fr 1fr; gap: 10px; padding: 10px; min-height: 0; }
+  @media (max-width: 900px) {
+    body { height: auto; }
+    main { grid-template-columns: 1fr; }
+    section { min-height: 320px; }
+  }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; display: flex; flex-direction: column; min-height: 0; }
+  section > h2 { font-size: 13px; margin: 0; padding: 7px 10px; border-bottom: 1px solid var(--line); display: flex; gap: 8px; align-items: center; }
+  section > h2 .sub { color: var(--muted); font-weight: normal; }
+  section > h2 .right { margin-left: auto; display: flex; gap: 6px; align-items: center; font-weight: normal; }
+  textarea { font: 13px/1.5 var(--mono); border: 0; outline: 0; resize: none; padding: 8px 10px; width: 100%; tab-size: 2; white-space: pre; }
+  #spec { flex: 1.3; min-height: 160px; }
+  #steps { display: flex; gap: 4px; padding: 6px 8px; border-top: 1px solid var(--line); flex-wrap: wrap; background: #fafbfc; }
+  #steps button { font-size: 12px; padding: 1px 8px; }
+  #steps button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  #steps button.bad { border-color: var(--rem-b); color: var(--rem-b); }
+  #guide { flex: 1; overflow: auto; border-top: 1px solid var(--line); padding: 8px 10px; font-size: 13px; background: #fbfcfe; min-height: 120px; }
+  #guide .crumb { font-family: var(--mono); font-size: 12px; background: #eef2f7; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-bottom: 4px; }
+  #guide h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 10px 0 4px; }
+  #guide ul { margin: 2px 0; padding-left: 18px; }
+  #guide .warn { color: var(--chg-b); }
+  #guide .match { font-family: var(--mono); font-size: 12px; }
+  .tree { flex: 1; overflow: auto; padding: 6px 4px 10px; font: 13px/1.55 var(--mono); }
+  .node > .row { padding: 0 6px; border-radius: 3px; cursor: pointer; white-space: nowrap; border-left: 3px solid transparent; }
+  .node > .row:hover { background: #eef4ff; }
+  .node > .children { margin-left: 16px; border-left: 1px dotted #ccd3dd; padding-left: 2px; }
+  .node.collapsed > .children { display: none; }
+  .tog { display: inline-block; width: 12px; color: var(--muted); }
+  .k { color: #7c3aed; } .s { color: #2b8a3e; } .n { color: #1c7ed6; } .b { color: #c2255c; } .z { color: #868e96; } .p { color: var(--muted); }
+  .node.unused > .row { color: #adb5bd; text-decoration: line-through; text-decoration-color: #ced4da; }
+  .node.unused > .row span { color: inherit; }
+  .node.added > .row { border-left-color: var(--add-b); background: var(--add); }
+  .node.changed > .row { border-left-color: var(--chg-b); background: var(--chg); }
+  .node.removed > .row { border-left-color: var(--rem-b); background: var(--rem); text-decoration: line-through; }
+  .node.sel-sub > .row, .node.sel-sub .row { background: var(--sel-soft); }
+  .node.sel > .row, .node.sel .row { background: var(--sel); }
+  .node.hover > .row { outline: 2px solid var(--accent); }
+  .errbox { margin: 8px; padding: 8px 10px; border-radius: 5px; background: var(--rem); color: #a61e1e; white-space: pre-wrap; font-size: 13px; }
+  .loading { margin: 8px; color: var(--muted); }
+  .legend { font-size: 11px; color: var(--muted); padding: 4px 10px; border-top: 1px solid var(--line); display: flex; gap: 10px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 3px; vertical-align: -1px; }
+  #inText { flex: 1; display: none; }
+  #inSec.editing #inText { display: block; }
+  #inSec.editing #inTree { display: none; }
+  details.exp { border-top: 1px solid var(--line); }
+  details.exp summary { padding: 6px 10px; cursor: pointer; font-size: 13px; }
+  details.exp textarea { height: 130px; border-top: 1px solid var(--line); }
+  #expBadge.ok { color: var(--add-b); } #expBadge.ko { color: var(--rem-b); }
+  footer { font-size: 11px; color: var(--muted); padding: 0 14px 8px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<header>
+  <h1>JOLT Playground</h1>
+  <a href="index.html">← JOLT Guide</a>
+  <label>DSL <select id="dsl"></select></label>
+  <label>Examples <select id="lib"><option value="">— load —</option></select></label>
+  <label>Name <input id="name" size="16" placeholder="my-spec"></label>
+  <button id="save" title="Save in this browser (local storage)">Save</button>
+  <button id="del" title="Delete the saved spec with this name" disabled>Delete</button>
+  <button id="share" title="Copy a link that contains spec, input and expected output">Copy link</button>
+  <span id="status">starting…</span>
+</header>
+<div id="about"></div>
+<main>
+  <section>
+    <h2>Spec <span class="sub">(move the cursor: see what each key selects and writes)</span>
+      <span class="right"><button id="fmt" title="Reformat the JSON">Format</button></span></h2>
+    <textarea id="spec" spellcheck="false" aria-label="JOLT spec"></textarea>
+    <div id="steps"></div>
+    <div id="guide"></div>
+  </section>
+  <section id="inSec">
+    <h2><span id="inTitle">Input</span>
+      <span class="right"><button id="editIn">Edit</button></span></h2>
+    <div id="inTree" class="tree"></div>
+    <textarea id="inText" spellcheck="false" aria-label="Input JSON"></textarea>
+    <div class="legend"><span><i style="background:var(--sel)"></i>selected</span><span><i style="background:var(--sel-soft)"></i>sub-nodes</span>
+      <span><i style="background:#e9ecef"></i><s>not used</s></span><span><i style="background:var(--rem)"></i>removed</span></div>
+  </section>
+  <section>
+    <h2><span id="outTitle">Output</span>
+      <span class="right"><label><input type="checkbox" id="showFinal"> final</label></span></h2>
+    <div id="outTree" class="tree"></div>
+    <div class="legend"><span><i style="background:var(--sel)"></i>written by the key</span><span><i style="background:var(--add)"></i>added</span>
+      <span><i style="background:var(--chg)"></i>changed</span></div>
+    <details class="exp"><summary>Expected output <span id="expBadge"></span>
+      <button id="useOut" style="margin-left:8px">use current output</button></summary>
+      <textarea id="expected" spellcheck="false" placeholder="Paste the JSON you expect: it is compared with the output at every change"></textarea>
+    </details>
+  </section>
+</main>
+<footer>Runs entirely in your browser: nothing you type is sent anywhere. Engine: <a href="https://github.com/sthitaprajnas/pyjolt">jolt-py</a> (Apache-2.0), a Python port of
+  <a href="https://github.com/bazaarvoice/jolt">Bazaarvoice Jolt</a> — the library used by NiFi — running on <a href="https://pyodide.org">Pyodide</a>.
+  NiFi Expression Language (<code>${...}</code>) and custom transformation classes are not evaluated.</footer>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const specEl = $("spec"), inTextEl = $("inText"), expEl = $("expected");
+const S = { res: null, seq: 0, step: 0, specPath: null, hover: null, inMaps: null, outMaps: null };
+const STORE = "jolt-playground:specs";
+
+const DSL = {
+  "jolt-transform-chain": "Chain", "jolt-transform-shift": "Shift", "jolt-transform-default": "Default",
+  "jolt-transform-remove": "Remove", "jolt-transform-cardinality": "Cardinality", "jolt-transform-sort": "Sort",
+  "jolt-transform-modify-overwrite": "Modify - Overwrite", "jolt-transform-modify-default": "Modify - Default",
+  "jolt-transform-modify-define": "Modify - Define",
+};
+const OPS = {
+  "shift": "Moves values. Left side: what to take from the input (it follows the input structure). Right side: where to write it in the output. Whatever is not in the spec disappears.",
+  "default": "Adds values only where they are missing (or null). It never overwrites existing values.",
+  "remove": "Deletes the listed keys (the right side is an empty string \"\").",
+  "sort": "Sorts the keys alphabetically (no spec).",
+  "cardinality": "ONE: from an array keeps the first element. MANY: wraps a single value in an array.",
+  "modify-overwrite-beta": "Computes values with functions (=toUpper, =concat(...)...) and OVERWRITES the existing ones.",
+  "modify-default-beta": "Computes values with functions, but writes them only if the field is missing or null.",
+  "modify-define-beta": "Computes values with functions, but writes them only if the key does not exist at all (an existing null is kept).",
+};
+OPS["modify-overwrite"] = OPS["modify-overwrite-beta"]; OPS["modify-default"] = OPS["modify-default-beta"]; OPS["modify-define"] = OPS["modify-define-beta"];
+const FUNCS = {
+  toUpper: "uppercase", toLower: "lowercase", concat: "concatenates the values", join: "joins an array with a separator",
+  split: "splits a string into an array", trim: "removes leading and trailing spaces", substring: "substring (start, end)", size: "size",
+  toInteger: "converts to integer", toDouble: "converts to double", toLong: "converts to long", toBoolean: "converts to boolean",
+  toString: "converts to string", firstElement: "first element", lastElement: "last element", elementAt: "element at an index",
+  squashNulls: "removes the nulls", recursivelySquashNulls: "removes the nulls recursively", sum: "sum", min: "minimum", max: "maximum",
+  abs: "absolute value", avg: "average", intSum: "integer sum", doubleSum: "double sum", longSum: "long sum", divide: "division",
+  divideAndRound: "rounded division", leftPad: "pads on the left", rightPad: "pads on the right", noop: "no operation",
+  isPresent: "value if present", notNull: "value if not null", isNull: "value if null", indexOf: "position of an element", sort: "sorts the array",
+};
+
+// ------------------------------------------------------------------ engine (Web Worker + Pyodide)
+const engine = { worker: null, ready: null, pending: new Map(), next: 0 };
+const TIMEOUT_MS = 15000;
+
+function startEngine() {
+  engine.worker = new Worker("playground/worker.js");
+  engine.ready = new Promise((resolve, reject) => {
+    engine.worker.onmessage = (e) => {
+      const m = e.data;
+      if (m.type === "progress") setStatus(m.text);
+      else if (m.type === "ready") resolve();
+      else if (m.type === "fatal") reject(new Error(m.error));
+      else if (m.type === "result") {
+        const p = engine.pending.get(m.id);
+        if (p) { engine.pending.delete(m.id); clearTimeout(p.timer); p.resolve(JSON.parse(m.result)); }
+      }
+    };
+    engine.worker.onerror = (e) => reject(new Error(e.message || "the engine could not start"));
+  });
+  engine.ready.catch(() => {});
+}
+
+function restartEngine(reason) {
+  engine.worker.terminate();
+  for (const p of engine.pending.values()) { clearTimeout(p.timer); p.reject(new Error(reason)); }
+  engine.pending.clear();
+  startEngine();
+}
+
+async function callEngine(payload) {
+  await engine.ready;
+  return new Promise((resolve, reject) => {
+    const id = ++engine.next;
+    const timer = setTimeout(() => restartEngine(`the transformation took more than ${TIMEOUT_MS / 1000} s and was stopped`), TIMEOUT_MS);
+    engine.pending.set(id, { resolve, reject, timer });
+    engine.worker.postMessage({ id, ...payload });
+  });
+}
+
+function setStatus(text, err) { const s = $("status"); s.textContent = text; s.title = text; s.className = err ? "err" : ""; }
+
+// ------------------------------------------------------------------ tolerant JSON scanner
+// Returns the key path at the cursor position and the position of every key in the text.
+function scanJson(text, cursor) {
+  const frames = [], keys = [];
+  let result = null, i = 0;
+  const n = text.length;
+  const cur = () => {
+    if (!frames.length) return [];
+    const f = frames[frames.length - 1], p = f.path.slice();
+    if (f.t === "o") { if (f.key !== null) p.push(f.key); } else p.push(f.index);
+    return p;
+  };
+  while (i < n) {
+    const c = text[i];
+    if (c === " " || c === "\n" || c === "\r" || c === "\t") { i++; continue; }
+    const start = i; let end, kind;
+    if (c === '"') {
+      let j = i + 1;
+      while (j < n && text[j] !== '"' && text[j] !== "\n") { if (text[j] === "\\") j++; j++; }
+      end = Math.min(j + 1, n); kind = "str";
+    } else if (c === "{" || c === "[") { end = i + 1; kind = "open"; }
+    else if (c === "}" || c === "]") { end = i + 1; kind = "close"; }
+    else if (c === ":") { end = i + 1; kind = "colon"; }
+    else if (c === ",") { end = i + 1; kind = "comma"; }
+    else { let j = i; while (j < n && !' \n\r\t,:{}[]"'.includes(text[j])) j++; end = Math.max(j, i + 1); kind = "lit"; }
+    if (result === null && start >= cursor) result = cur();
+    const top = frames[frames.length - 1];
+    if (kind === "open") frames.push({ t: c === "{" ? "o" : "a", path: cur(), key: null, index: 0, expectKey: c === "{" });
+    else if (kind === "close") { if (frames.length) frames.pop(); }
+    else if (kind === "colon") { if (top && top.t === "o") top.expectKey = false; }
+    else if (kind === "comma") { if (top) { if (top.t === "o") { top.expectKey = true; top.key = null; } else top.index++; } }
+    else if (kind === "str" && top && top.t === "o" && top.expectKey) {
+      let k = text.slice(start + 1, Math.max(start + 1, end - 1));
+      try { k = JSON.parse('"' + k + '"'); } catch (e) { /* incomplete key */ }
+      top.key = k;
+      keys.push({ path: top.path.concat([k]), start, end });
+    }
+    if (result === null && cursor > start && cursor <= end) result = cur();
+    i = end;
+  }
+  if (result === null) result = cur();
+  return { path: result, keys };
+}
+
+const isChain = () => $("dsl").value === "jolt-transform-chain";
+const eq = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+const starts = (a, p) => p.length <= a.length && p.every((x, i) => x === a[i]);
+const pk = (p) => JSON.stringify(p.map(String));
+const trimOut = (p) => { const i = p.indexOf("[]"); return i < 0 ? p : p.slice(0, i); };
+const show = (p) => p && p.length ? p.join(".") : "(root)";
+
+// cursor -> {step, specPath}: specPath null = on the "operation" line or outside the spec
+function cursorTarget(path) {
+  let step = 0, sp = path;
+  if (isChain()) {
+    if (typeof path[0] === "number") {
+      step = path[0];
+      sp = path[1] === "spec" ? path.slice(2) : null;
+    } else if (path.length && path[0] === "spec") sp = path.slice(1);  // single operation without []
+    else sp = null;
+  }
+  if (sp) { const k = sp.findIndex((x) => typeof x === "number"); if (k >= 0) sp = sp.slice(0, k); }
+  return { step, specPath: sp };
+}
+
+// ------------------------------------------------------------------ JSON trees
+function renderTree(el, value, onClick, onHover) {
+  el.textContent = "";
+  const map = new Map();
+  const build = (key, val, path, isIdx) => {
+    const node = document.createElement("div"); node.className = "node";
+    const row = document.createElement("div"); row.className = "row";
+    const tog = document.createElement("span"); tog.className = "tog";
+    row.appendChild(tog);
+    if (key !== null) {
+      const k = document.createElement("span"); k.className = isIdx ? "p" : "k";
+      k.textContent = isIdx ? key + ": " : JSON.stringify(key) + ": ";
+      row.appendChild(k);
+    }
+    const v = document.createElement("span");
+    const container = val !== null && typeof val === "object";
+    if (container) {
+      const arr = Array.isArray(val), n = arr ? val.length : Object.keys(val).length;
+      v.className = "p"; v.textContent = arr ? `[ ${n} ]` : `{ ${n} }`;
+      tog.textContent = n ? "▾" : "";
+    } else if (typeof val === "string") { v.className = "s"; v.textContent = JSON.stringify(val); }
+    else if (typeof val === "number") { v.className = "n"; v.textContent = String(val); }
+    else if (typeof val === "boolean") { v.className = "b"; v.textContent = String(val); }
+    else { v.className = "z"; v.textContent = "null"; }
+    row.appendChild(v);
+    node.appendChild(row);
+    map.set(pk(path), node);
+    if (container) {
+      const ch = document.createElement("div"); ch.className = "children";
+      if (Array.isArray(val)) val.forEach((x, i) => ch.appendChild(build(String(i), x, path.concat([String(i)]), true)));
+      else for (const [k, x] of Object.entries(val)) ch.appendChild(build(k, x, path.concat([k]), false));
+      node.appendChild(ch);
+      tog.addEventListener("click", (e) => { e.stopPropagation(); node.classList.toggle("collapsed"); tog.textContent = node.classList.contains("collapsed") ? "▸" : "▾"; });
+    }
+    row.addEventListener("click", () => onClick(path));
+    row.addEventListener("mouseenter", () => onHover(path));
+    row.addEventListener("mouseleave", () => onHover(null));
+    return node;
+  };
+  if (value === undefined) { el.textContent = "—"; return map; }
+  el.appendChild(build(null, value, [], false));
+  return map;
+}
+
+function mark(map, path, cls) {
+  const node = map && map.get(pk(path));
+  if (node) node.classList.add(cls);
+  return node;
+}
+
+// ------------------------------------------------------------------ rendering
+function currentStep() {
+  const r = S.res;
+  if (!r || !r.steps.length) return null;
+  return r.steps[Math.min(S.step, r.steps.length - 1)];
+}
+
+function renderPanes() {
+  const r = S.res, st = currentStep();
+  const k = r ? Math.min(S.step, Math.max(0, r.steps.length - 1)) : 0;
+  const scroll = [$("inTree").scrollTop, $("outTree").scrollTop];
+  // input
+  let inVal;
+  try { inVal = inTextEl.value.trim() ? JSON.parse(inTextEl.value) : undefined; } catch (e) { inVal = undefined; }
+  if (st) inVal = st.input;
+  $("inTitle").textContent = k > 0 && st ? `Input of step ${k + 1} (= output of step ${k})` : "Input";
+  S.inMaps = renderTree($("inTree"), inVal, (p) => jumpFrom("input", p), (p) => hoverFrom("input", p));
+  // output
+  const final = $("showFinal").checked;
+  const outBox = $("outTree");
+  if (r && r.error && (final || !st || st.output === null)) {
+    outBox.textContent = "";
+    const d = document.createElement("div"); d.className = "errbox";
+    d.textContent = (r.error.step !== null && r.error.step !== undefined ? `Step ${r.error.step + 1}: ` : "") + r.error.message;
+    outBox.appendChild(d);
+    S.outMaps = null;
+    $("outTitle").textContent = "Output";
+  } else {
+    const val = final ? (r ? r.output : undefined) : (st ? st.output : undefined);
+    $("outTitle").textContent = final || !r || r.steps.length <= 1 ? "Output" : `Output of step ${k + 1} (${st.operation})`;
+    S.outMaps = renderTree(outBox, val === null && !st ? undefined : val, (p) => jumpFrom("output", p), (p) => hoverFrom("output", p));
+  }
+  $("inTree").scrollTop = scroll[0]; $("outTree").scrollTop = scroll[1];
+  renderSteps();
+  renderHighlights();
+}
+
+function renderSteps() {
+  const box = $("steps"); box.textContent = "";
+  const r = S.res;
+  if (!r) return;
+  (r.operations || []).forEach((op, i) => {
+    const b = document.createElement("button");
+    b.textContent = `${i + 1}. ${op}`;
+    if (i === S.step) b.classList.add("active");
+    if (r.error && r.error.step === i) b.classList.add("bad");
+    b.addEventListener("click", () => gotoSpec([i, "operation"]) || selectStep(i));
+    box.appendChild(b);
+  });
+}
+
+function selectStep(i) { S.step = i; S.specPath = null; renderPanes(); renderGuide(); }
+
+function recordsFor(st, sp) {
+  if (!st) return { exact: [], sub: [] };
+  if (!sp) return { exact: [], sub: st.trace };
+  const exact = [], sub = [];
+  for (const r of st.trace) {
+    if (eq(r.spec, sp)) exact.push(r); else if (starts(r.spec, sp)) sub.push(r);
+  }
+  return { exact, sub };
+}
+
+function renderHighlights() {
+  const st = currentStep(), final = $("showFinal").checked;
+  for (const maps of [S.inMaps, S.outMaps]) if (maps) for (const n of maps.values()) n.classList.remove("sel", "sel-sub", "hover");
+  if (!st) { renderGuide(); return; }
+  const isShift = st.operation === "shift" || st.operation === "com.bazaarvoice.jolt.Shiftr";
+  // fixed marks: not used (shift) and diff (other operations)
+  if (isShift && S.inMaps) markUnused(st);
+  if (!isShift) for (const d of st.diff || []) {
+    if (d.kind === "removed") mark(S.inMaps, d.path, "removed");
+    else if (d.kind === "changed") { mark(S.inMaps, d.path, "changed"); if (!final) mark(S.outMaps, d.path, "changed"); }
+    else if (!final) mark(S.outMaps, d.path, "added");
+  }
+  const { exact, sub } = recordsFor(st, S.specPath);
+  for (const [list, cls] of [[sub, "sel-sub"], [exact, "sel"]]) {
+    for (const r of list) {
+      if (r.input) mark(S.inMaps, r.input, cls);
+      if (r.output && !final) mark(S.outMaps, trimOut(r.output), cls);
+    }
+  }
+  const first = exact.find((r) => r.input) || exact.find((r) => r.output);
+  if (first) {
+    const n = (first.input && S.inMaps && S.inMaps.get(pk(first.input))) || null;
+    if (n) n.scrollIntoView({ block: "nearest" });
+    const o = first.output && S.outMaps && S.outMaps.get(pk(trimOut(first.output)));
+    if (o) o.scrollIntoView({ block: "nearest" });
+  }
+  renderGuide();
+}
+
+function markUnused(st) {
+  const used = new Set();
+  for (const r of st.trace) if (r.output && r.input) used.add(pk(r.input));
+  const walk = (val, path) => {
+    // true = the whole subtree is not used
+    if (used.has(pk(path))) return false;
+    let all = true;
+    if (val !== null && typeof val === "object") {
+      const entries = Array.isArray(val) ? val.map((x, i) => [String(i), x]) : Object.entries(val);
+      const res = entries.map(([k, x]) => [path.concat([k]), walk(x, path.concat([k]))]);
+      all = res.every(([, u]) => u);
+      if (!all) { for (const [p, u] of res) if (u) mark(S.inMaps, p, "unused"); return false; }
+    }
+    return all;
+  };
+  if (walk(st.input, [])) mark(S.inMaps, [], "unused");
+}
+
+// ------------------------------------------------------------------ help panel
+function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+
+function levels(n) { n = Number(n || 0); return n === 0 ? "at this level" : n === 1 ? "one level up" : `${n} levels up`; }
+
+function keyHelp(key, op) {
+  const shift = op === "shift" || op.endsWith("Shiftr");
+  if (shift) {
+    if (key === "*") return "Any key at this level. The matched name can be reused on the right with &0 (this level), &1 (one level up)...";
+    if (key === "@") return "The value of the current node (object, array or plain value).";
+    if (key.startsWith("@")) return "Takes the value from another point of the input: @(levels to go up, path).";
+    if (/^\$\d*$/.test(key)) return key === "$" ? "The current KEY (its name, not its value)." : `The key ${levels(key.slice(1))}.`;
+    if (key.startsWith("#")) return `Writes the constant "${key.slice(1)}" to the destination.`;
+    if (key.startsWith("&")) return "Key taken from the path already walked (&n = key n levels up).";
+    if (key.includes("|")) return `Any of these keys: ${key.split("|").join(", ")}.`;
+    if (key.includes("*")) return `Keys matching "${key}" (* = one or more characters; &(0,1) reuses the captured part).`;
+    return `The input key "${key}".`;
+  }
+  if (op === "remove") return key === "*" ? "Removes every key at this level." : `Removes "${key}".`;
+  if (op === "cardinality") return `Changes the cardinality of "${key}".`;
+  if (key === "*") return "Applies to every key at this level.";
+  if (key.endsWith("[]")) return `"${key.slice(0, -2)}" is an array: the inner spec applies to its elements.`;
+  return `Field "${key}".`;
+}
+
+function rhsHelp(val, op) {
+  const out = [];
+  if (typeof val !== "string") return out;
+  if (op.startsWith("modify")) {
+    const m = /^=\s*([A-Za-z]+)\s*(\((.*)\))?/.exec(val);
+    if (m) {
+      out.push(`Function ${m[1]}${FUNCS[m[1]] ? ": " + FUNCS[m[1]] : ""}.`);
+      out.push(m[2] ? `Arguments: ${m[3]} (@(1,field) = value of a sibling field).` : "Without arguments it applies to the current value of the field.");
+    } else out.push(`Constant value: "${val}".`);
+    return out;
+  }
+  if (op === "cardinality") { out.push(val === "ONE" ? "ONE: if it is an array, keeps the first element." : "MANY: if it is a single value, wraps it in an array."); return out; }
+  if (!(op === "shift" || op.endsWith("Shiftr"))) return out;
+  out.push(`Destination: ${val.split(".").join(" › ")}`);
+  for (const part of val.split(".")) {
+    let m;
+    if ((m = /^&(\d*)$/.exec(part))) out.push(`${part}: the key matched ${levels(m[1])}.`);
+    else if ((m = /^&\((\d+),(\d+)\)$/.exec(part))) out.push(`${part}: part ${m[2]} matched by * in the key ${levels(m[1])}.`);
+    else if (part.endsWith("[]")) out.push(`${part}: appends to the array "${part.slice(0, -2) || "(current)"}".`);
+    else if ((m = /\[([&#])(\d+)\]$/.exec(part))) out.push(`${part}: array element whose index is taken ${levels(m[2])} (${m[1] === "#" ? "position in the array" : "key"}).`);
+    else if (part.startsWith("@(")) out.push(`${part}: name taken from a value of the input.`);
+  }
+  return out;
+}
+
+function specValueAt(sp, step) {
+  let v;
+  try { v = JSON.parse(specEl.value); } catch (e) { return undefined; }
+  if (isChain()) { v = Array.isArray(v) ? v[step] : v; v = v && v.spec; }
+  for (const k of sp || []) { if (v && typeof v === "object") v = v[k]; else return undefined; }
+  return v;
+}
+
+function renderGuide(hoverInfo) {
+  const g = $("guide"); g.textContent = "";
+  const st = currentStep();
+  if (!S.res) { g.appendChild(el("div", "Write a spec: the result updates while you type.")); return; }
+  if (hoverInfo) { g.appendChild(hoverInfo); return; }
+  if (!st) { g.appendChild(el("div", S.res.error ? "Fix the error to see the result." : "No operations.")); return; }
+  const op = st.operation;
+  g.appendChild(el("div", `Step ${S.step + 1}: ${op}`, "crumb"));
+  g.appendChild(el("div", OPS[op] || ""));
+  const sp = S.specPath;
+  if (!sp || !sp.length) {
+    g.appendChild(el("h3", "Tip"));
+    g.appendChild(el("div", "Put the cursor on a key of the spec: you will see in yellow what it selects in the input and where it writes in the output. Click a node of the input/output to jump to the key that uses it."));
+    return;
+  }
+  g.appendChild(el("h3", "Key under the cursor"));
+  g.appendChild(el("div", sp.join(" › "), "crumb"));
+  const ul = el("ul");
+  ul.appendChild(el("li", keyHelp(String(sp[sp.length - 1]), op)));
+  const val = specValueAt(sp, S.step);
+  for (const h of rhsHelp(val, op)) ul.appendChild(el("li", h));
+  g.appendChild(ul);
+  const { exact, sub } = recordsFor(st, sp);
+  g.appendChild(el("h3", `Matches (${exact.length}${sub.length ? ` + ${sub.length} in sub-nodes` : ""})`));
+  if (!exact.length && !sub.length) {
+    g.appendChild(el("div", op === "shift" ? "No input data matches this key: check its name and level (in shift the left side must follow the input structure)." : "No field matches this key.", "warn"));
+    return;
+  }
+  const list = el("ul");
+  for (const r of exact.slice(0, 30)) {
+    let t;
+    if (r.input && r.output) t = `${show(r.input)}  →  ${show(r.output)}`;
+    else if (r.input && !r.output) t = op === "remove" ? `removed ${show(r.input)}` : `${show(r.input)}  (intermediate level)`;
+    else t = `added ${show(r.output)}`;
+    list.appendChild(el("li", t, "match"));
+  }
+  if (exact.length > 30) list.appendChild(el("li", `… ${exact.length - 30} more`));
+  g.appendChild(list);
+}
+
+function hoverFrom(pane, path) {
+  for (const maps of [S.inMaps, S.outMaps]) if (maps) for (const n of maps.values()) n.classList.remove("hover");
+  if (!path) { renderGuide(); return; }
+  const st = currentStep();
+  if (!st || (pane === "output" && $("showFinal").checked)) return;
+  const recs = st.trace.filter((r) => pane === "input" ? r.input && starts(path, r.input) && (r.output || eq(r.input, path))
+                                                       : r.output && starts(path, trimOut(r.output)));
+  for (const r of recs) {
+    if (r.input) { const n = S.inMaps && S.inMaps.get(pk(r.input)); if (n) n.classList.add("hover"); }
+    if (r.output) { const n = S.outMaps && S.outMaps.get(pk(trimOut(r.output))); if (n) n.classList.add("hover"); }
+  }
+  const box = el("div");
+  box.appendChild(el("div", `${pane === "input" ? "Input" : "Output"}: ${show(path)}`, "crumb"));
+  if (!recs.length) box.appendChild(el("div", pane === "input" ? "No key of the spec uses this data." : "No key of the spec writes here (value already present?).", "warn"));
+  else {
+    box.appendChild(el("h3", pane === "input" ? "Used by" : "Written by"));
+    const ul = el("ul");
+    for (const r of recs.slice(0, 20)) ul.appendChild(el("li", `spec ${r.spec.join(" › ")}:  ${show(r.input)} → ${r.output ? show(r.output) : "—"}`, "match"));
+    box.appendChild(ul);
+    box.appendChild(el("div", "Click to jump to the key in the spec."));
+  }
+  renderGuide(box);
+}
+
+function jumpFrom(pane, path) {
+  const st = currentStep();
+  if (!st || (pane === "output" && $("showFinal").checked)) return;
+  const recs = st.trace.filter((r) => pane === "input" ? r.input && eq(r.input, path) : r.output && eq(trimOut(r.output), path));
+  const r = recs.find((x) => x.output) || recs[0];
+  if (!r) return;
+  const full = isChain() ? (specIsArray() ? [S.step, "spec"] : ["spec"]).concat(r.spec) : r.spec;
+  gotoSpec(full);
+}
+
+function specIsArray() { return specEl.value.trimStart().startsWith("["); }
+
+function gotoSpec(fullPath) {
+  const scan = scanJson(specEl.value, -1);
+  const k = scan.keys.find((x) => eq(x.path.map(String), fullPath.map(String)));
+  if (!k) return false;
+  specEl.focus();
+  specEl.setSelectionRange(k.start + 1, Math.max(k.start + 1, k.end - 1));
+  const line = specEl.value.slice(0, k.start).split("\n").length - 1;
+  const lh = parseFloat(getComputedStyle(specEl).lineHeight) || 19;
+  specEl.scrollTop = Math.max(0, line * lh - specEl.clientHeight / 3);
+  updateCursor();
+  return true;
+}
+
+// ------------------------------------------------------------------ events
+function updateCursor() {
+  const { path } = scanJson(specEl.value, specEl.selectionStart);
+  const t = cursorTarget(path);
+  const changedStep = t.step !== S.step;
+  const changedPath = JSON.stringify(t.specPath) !== JSON.stringify(S.specPath);
+  if (!changedStep && !changedPath) return;
+  S.specPath = t.specPath;
+  S.step = t.step;
+  if (changedStep) renderPanes(); else renderHighlights();
+}
+
+let timer = null;
+function schedule() { clearTimeout(timer); timer = setTimeout(runNow, 250); }
+
+async function runNow() {
+  const seq = ++S.seq;
+  let r;
+  try {
+    r = await callEngine({ dsl: $("dsl").value, spec: specEl.value, input: inTextEl.value, expected: expEl.value });
+  } catch (e) {
+    if (seq !== S.seq) return;
+    setStatus(String(e.message || e), true);
+    if (!S.res) { $("outTree").textContent = ""; $("outTree").appendChild(el("div", "The JOLT engine could not start: " + (e.message || e) + ". Check your connection and reload the page.", "errbox")); }
+    return;
+  }
+  if (seq !== S.seq) return;
+  if (r.error && r.error.where && r.error.step === null && !r.steps.length && S.res && S.res.steps.length) {
+    // half-written JSON while typing: keep the last valid result and show the error at the top
+    setStatus(r.error.message, true);
+    return;
+  }
+  S.res = r;
+  setStatus(r.error ? r.error.message : `ok · ${r.steps.length} step${r.steps.length === 1 ? "" : "s"}`, !!r.error);
+  const b = $("expBadge");
+  if (r.expected) { b.textContent = r.expected.error ? "⚠ " + r.expected.error : r.expected.match ? "✓ equal" : "✗ different"; b.className = r.expected.match ? "ok" : "ko"; }
+  else { b.textContent = ""; b.className = ""; }
+  const t = cursorTarget(scanJson(specEl.value, specEl.selectionStart).path);
+  S.step = t.step; S.specPath = t.specPath;
+  renderPanes();
+}
+
+specEl.addEventListener("input", () => { schedule(); });
+for (const ev of ["keyup", "click", "select", "focus"]) specEl.addEventListener(ev, () => updateCursor());
+specEl.addEventListener("keydown", (e) => {
+  if (e.key === "Tab") { e.preventDefault(); document.execCommand("insertText", false, "  "); }
+});
+inTextEl.addEventListener("input", schedule);
+inTextEl.addEventListener("blur", () => {
+  try { if (inTextEl.value.trim()) JSON.parse(inTextEl.value); $("inSec").classList.remove("editing"); $("editIn").textContent = "Edit"; }
+  catch (e) { setStatus("Input: invalid JSON", true); }
+});
+$("editIn").addEventListener("click", () => {
+  const sec = $("inSec"), editing = sec.classList.toggle("editing");
+  $("editIn").textContent = editing ? "Tree view" : "Edit";
+  if (editing) inTextEl.focus();
+});
+expEl.addEventListener("input", schedule);
+$("useOut").addEventListener("click", (e) => { e.preventDefault(); if (S.res && S.res.output !== null) { expEl.value = JSON.stringify(S.res.output, null, 2); schedule(); } });
+$("showFinal").addEventListener("change", renderPanes);
+$("dsl").addEventListener("change", schedule);
+$("fmt").addEventListener("click", () => {
+  try { specEl.value = JSON.stringify(JSON.parse(specEl.value), null, 2); schedule(); }
+  catch (e) { setStatus("Spec: invalid JSON, cannot format it", true); }
+});
+
+// ------------------------------------------------------------------ examples, saved specs, links
+let EXAMPLES = [];
+const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._ -]{0,79}$/;
+
+function savedSpecs() {
+  try { const v = JSON.parse(localStorage.getItem(STORE) || "{}"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; }
+}
+function writeSaved(all) { localStorage.setItem(STORE, JSON.stringify(all)); }
+
+function fillLibrary() {
+  const lib = $("lib");
+  lib.length = 1;
+  for (const g of [...lib.querySelectorAll("optgroup")]) g.remove();
+  const groups = new Map();
+  const saved = Object.keys(savedSpecs()).sort();
+  if (saved.length) groups.set("Saved in this browser", saved.map((n) => new Option(n, "saved:" + n)));
+  for (const e of EXAMPLES) {
+    if (!groups.has(e.group)) groups.set(e.group, []);
+    groups.get(e.group).push(new Option(e.title, "ex:" + e.name));
+  }
+  for (const [label, opts] of groups) { const og = document.createElement("optgroup"); og.label = label; opts.forEach((o) => og.appendChild(o)); lib.appendChild(og); }
+  $("del").disabled = !savedSpecs()[$("name").value.trim()];
+}
+
+function showAbout(entry) {
+  const box = $("about"); box.textContent = "";
+  if (!entry || (!entry.title && !entry.description)) { box.style.display = "none"; return; }
+  box.style.display = "";
+  if (entry.title) box.appendChild(el("b", entry.title));
+  if (entry.description) box.appendChild(el("span", entry.description, "muted"));
+  if (entry.section) { const a = el("a", "Read it in the guide →"); a.href = "index.html#" + entry.section; box.appendChild(a); }
+}
+
+function loadEntry(e, name) {
+  $("dsl").value = DSL[e.dsl] ? e.dsl : "jolt-transform-chain";
+  specEl.value = typeof e.spec === "string" ? e.spec : JSON.stringify(e.spec, null, 2);
+  inTextEl.value = e.input === undefined || e.input === null ? "" : (typeof e.input === "string" ? e.input : JSON.stringify(e.input, null, 2));
+  expEl.value = e.expected === undefined || e.expected === null ? "" : (typeof e.expected === "string" ? e.expected : JSON.stringify(e.expected, null, 2));
+  $("name").value = name || "";
+  $("del").disabled = !savedSpecs()[name || ""];
+  if (expEl.value) $("expected").closest("details").open = true;
+  showAbout(e);
+  specEl.setSelectionRange(0, 0);
+  S.res = null; S.step = 0; S.specPath = null;
+  runNow();
+}
+
+function loadByValue(v) {
+  if (v.startsWith("ex:")) {
+    const e = EXAMPLES.find((x) => x.name === v.slice(3));
+    if (e) { loadEntry(e, ""); history.replaceState(null, "", "?ex=" + encodeURIComponent(e.name)); }
+  } else if (v.startsWith("saved:")) {
+    const n = v.slice(6), e = savedSpecs()[n];
+    if (e) { loadEntry({ ...e, title: n, description: "Saved in this browser" }, n); history.replaceState(null, "", location.pathname); }
+  }
+}
+
+$("lib").addEventListener("change", (e) => { if (e.target.value) loadByValue(e.target.value); e.target.value = ""; });
+$("name").addEventListener("input", () => { $("del").disabled = !savedSpecs()[$("name").value.trim()]; });
+
+$("save").addEventListener("click", () => {
+  const name = $("name").value.trim();
+  if (!NAME_RE.test(name)) { setStatus("Write a name to save (letters, numbers, space, '.', '_' or '-')", true); $("name").focus(); return; }
+  const all = savedSpecs();
+  all[name] = { dsl: $("dsl").value, spec: specEl.value, input: inTextEl.value, expected: expEl.value, saved: new Date().toISOString() };
+  try { writeSaved(all); } catch (e) { setStatus("Cannot save: " + e.message, true); return; }
+  setStatus(`saved "${name}" in this browser`);
+  fillLibrary();
+});
+
+$("del").addEventListener("click", () => {
+  const name = $("name").value.trim(), all = savedSpecs();
+  if (!all[name] || !confirm(`Delete the saved spec "${name}" from this browser?`)) return;
+  delete all[name]; writeSaved(all);
+  setStatus(`deleted "${name}"`);
+  fillLibrary();
+});
+
+// links: #s=<base64url(JSON)> carries spec, input and expected output
+function b64encode(text) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function b64decode(s) {
+  const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+  return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+}
+
+$("share").addEventListener("click", async () => {
+  const data = { dsl: $("dsl").value, spec: specEl.value, input: inTextEl.value, expected: expEl.value };
+  const url = location.origin + location.pathname + "#s=" + b64encode(JSON.stringify(data));
+  history.replaceState(null, "", url);
+  try { await navigator.clipboard.writeText(url); setStatus("link copied to the clipboard"); }
+  catch (e) { setStatus("link ready in the address bar: copy it from there"); }
+});
+
+async function init() {
+  for (const [k, v] of Object.entries(DSL)) $("dsl").appendChild(new Option(v, k));
+  showAbout(null);
+  startEngine();
+  try {
+    const r = await fetch("playground/examples.json", { cache: "no-cache" });
+    EXAMPLES = r.ok ? await r.json() : [];
+  } catch (e) { EXAMPLES = []; }
+  fillLibrary();
+  const hash = new URLSearchParams(location.hash.slice(1)).get("s");
+  if (hash) {
+    try { const d = JSON.parse(b64decode(hash)); loadEntry({ ...d, title: "Shared spec" }, ""); return; }
+    catch (e) { setStatus("The link is damaged: cannot read the spec", true); }
+  }
+  const ex = new URLSearchParams(location.search).get("ex");
+  const first = EXAMPLES.find((x) => x.name === ex) || EXAMPLES[0];
+  if (first) loadEntry(first, "");
+  else loadEntry({ dsl: "jolt-transform-chain", spec: [{ operation: "shift", spec: { "*": "&" } }], input: { hello: "world" } }, "");
+}
+
+init();
+</script>
+</body>
+</html>

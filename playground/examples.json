@@ -1,0 +1,1836 @@
+[
+ {
+  "name": "guide-shift-customers",
+  "group": "Guide examples",
+  "title": "Shift: rename and group keys",
+  "section": "shift",
+  "description": "Moves each field into Customer1 / Customer2 by writing the output path on the right side.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "customers": {
+      "name1": "Customer1.name",
+      "surname1": "Customer1.surname",
+      "email1": "Customer1.email",
+      "name2": "Customer2.name",
+      "surname2": "Customer2.surname",
+      "email2": "Customer2.email"
+     }
+    }
+   }
+  ],
+  "input": {
+   "customers": {
+    "name1": "Ross",
+    "surname1": "Bing",
+    "email1": "BgRoss@email.com",
+    "birthDate1": "14/06/1996",
+    "name2": "Chandler",
+    "surname2": "Geller",
+    "email2": "GLer@email.com",
+    "birthDate2": "01/04/1987"
+   }
+  },
+  "expected": {
+   "Customer1": {
+    "name": "Ross",
+    "surname": "Bing",
+    "email": "BgRoss@email.com"
+   },
+   "Customer2": {
+    "name": "Chandler",
+    "surname": "Geller",
+    "email": "GLer@email.com"
+   }
+  }
+ },
+ {
+  "name": "guide-shift-name",
+  "group": "Guide examples",
+  "title": "Shift: keep only one field",
+  "section": "shift",
+  "description": "Anything not mentioned in a shift spec disappears from the output.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "customer": {
+      "name": "CustomerName"
+     }
+    }
+   }
+  ],
+  "input": {
+   "customer": {
+    "name": "Gunter",
+    "surname": "Tribiani",
+    "email": "x",
+    "birthDate": "12/11/1973"
+   }
+  },
+  "expected": {
+   "CustomerName": "Gunter"
+  }
+ },
+ {
+  "name": "guide-default",
+  "group": "Guide examples",
+  "title": "Default: add missing fields",
+  "section": "default",
+  "description": "Adds numbers, lists and objects only where they are missing (or null).",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "default",
+    "spec": {
+     "Age": 35,
+     "Favorite things": {
+      "number": -4,
+      "colors": [
+       "Red",
+       "Blue",
+       "Yellow"
+      ]
+     }
+    }
+   }
+  ],
+  "input": {
+   "Name": "George",
+   "Surname": "Kramer"
+  },
+  "expected": {
+   "Name": "George",
+   "Surname": "Kramer",
+   "Favorite things": {
+    "number": -4,
+    "colors": [
+     "Red",
+     "Blue",
+     "Yellow"
+    ]
+   },
+   "Age": 35
+  }
+ },
+ {
+  "name": "guide-remove",
+  "group": "Guide examples",
+  "title": "Remove: delete fields",
+  "section": "remove",
+  "description": "Removes the listed keys; the right side is always an empty string.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "remove",
+    "spec": {
+     "Person": {
+      "Surname": "",
+      "Pets": ""
+     },
+     "Numbers": ""
+    }
+   }
+  ],
+  "input": {
+   "Person": {
+    "Name": "Roy",
+    "Surname": "Moss",
+    "Pets": {
+     "Dogs": 2,
+     "Cats": 1
+    }
+   },
+   "Numbers": [
+    1,
+    2,
+    3
+   ]
+  },
+  "expected": {
+   "Person": {
+    "Name": "Roy"
+   }
+  }
+ },
+ {
+  "name": "guide-sort",
+  "group": "Guide examples",
+  "title": "Sort: order the keys",
+  "section": "sort",
+  "description": "Sorts every key of the JSON alphabetically (as strings). No spec needed.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "sort"
+   }
+  ],
+  "input": {
+   "People": {
+    "2": {
+     "Surname": "Wolowitz",
+     "Name": "Sheldon"
+    },
+    "3": {
+     "Surname": "Cooper",
+     "Name": "Leonard"
+    },
+    "1": {
+     "Surname": "Bloom",
+     "Name": "Howard"
+    }
+   }
+  },
+  "expected": {
+   "People": {
+    "1": {
+     "Name": "Howard",
+     "Surname": "Bloom"
+    },
+    "2": {
+     "Name": "Sheldon",
+     "Surname": "Wolowitz"
+    },
+    "3": {
+     "Name": "Leonard",
+     "Surname": "Cooper"
+    }
+   }
+  }
+ },
+ {
+  "name": "guide-cardinality",
+  "group": "Guide examples",
+  "title": "Cardinality: ONE and MANY",
+  "section": "card",
+  "description": "MANY wraps a value in a list, ONE keeps the first element of a list.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "cardinality",
+    "spec": {
+     "Clients": "MANY",
+     "RandomList": "ONE"
+    }
+   }
+  ],
+  "input": {
+   "Clients": {
+    "1": {
+     "ID": "123"
+    },
+    "2": {
+     "ID": "456"
+    },
+    "3": {
+     "ID": "789"
+    }
+   },
+   "RandomList": [
+    1,
+    2,
+    3,
+    "4",
+    false
+   ]
+  },
+  "expected": {
+   "RandomList": 1,
+   "Clients": [
+    {
+     "1": {
+      "ID": "123"
+     },
+     "2": {
+      "ID": "456"
+     },
+     "3": {
+      "ID": "789"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "name": "guide-asterisk",
+  "group": "Guide examples",
+  "title": "* : match every key",
+  "section": "asterisk",
+  "description": "\"*\" matches any key; \"&\" writes it back with the same name.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "*": "Customers.&"
+    }
+   }
+  ],
+  "input": {
+   "name": "Walden",
+   "surname": "Harper",
+   "age": 43,
+   "Gender": "M"
+  },
+  "expected": {
+   "Customers": {
+    "name": "Walden",
+    "surname": "Harper",
+    "age": 43,
+    "Gender": "M"
+   }
+  }
+ },
+ {
+  "name": "guide-asterisk-noamp",
+  "group": "Guide examples",
+  "title": "* without & : values grouped in a list",
+  "section": "asterisk",
+  "description": "Many values written to the same path become a list.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "*": "Customers"
+    }
+   }
+  ],
+  "input": {
+   "name": "Walden",
+   "surname": "Harper",
+   "age": 43,
+   "Gender": "M"
+  },
+  "expected": {
+   "Customers": [
+    "Walden",
+    "Harper",
+    43,
+    "M"
+   ]
+  }
+ },
+ {
+  "name": "guide-color-star",
+  "group": "Guide examples",
+  "title": "* inside a key: color*",
+  "section": "asterisk",
+  "description": "\"color*\" matches color0, color1, color2 but not \"color\" (the * needs at least one character).",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "color*": "&"
+    }
+   }
+  ],
+  "input": {
+   "color0": "blue",
+   "color1": "red",
+   "color2": "black",
+   "color": 3,
+   "anotherField": 12
+  },
+  "expected": {
+   "color0": "blue",
+   "color1": "red",
+   "color2": "black"
+  }
+ },
+ {
+  "name": "guide-at",
+  "group": "Guide examples",
+  "title": "@ : read a value from another level",
+  "section": "at",
+  "description": "@(1,First_name) goes up one level from Student; @(1,Recognition_by) on the right side turns a value into a key.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "Student": {
+      "@(1,First_name)": "Student.Name",
+      "Last_name": "Student.Surname",
+      "Number": "Student.@(1,Recognition_by)"
+     }
+    }
+   }
+  ],
+  "input": {
+   "First_name": "Lisa",
+   "Student": {
+    "Number": "3618",
+    "Recognition_by": "Student_id",
+    "Last_name": "Flanders"
+   }
+  },
+  "expected": {
+   "Student": {
+    "Name": "Lisa",
+    "Surname": "Flanders",
+    "Student_id": "3618"
+   }
+  }
+ },
+ {
+  "name": "guide-hash-lhs",
+  "group": "Guide examples",
+  "title": "# on the left: constant value",
+  "section": "hash",
+  "description": "\"#Scranton\" writes the constant Scranton to the output path.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "Workers": "Office.Employees",
+     "#Scranton": "Office.City"
+    }
+   }
+  ],
+  "input": {
+   "Workers": 15
+  },
+  "expected": {
+   "Office": {
+    "City": "Scranton",
+    "Employees": 15
+   }
+  }
+ },
+ {
+  "name": "guide-hash-rhs",
+  "group": "Guide examples",
+  "title": "[#2] on the right: keep the array index",
+  "section": "hash",
+  "description": "Each record of Employees keeps its own position in Office; try [#1] or [#3] to see the difference.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "Employees": {
+      "*": {
+       "Name": "Office[#2].&",
+       "Role": "Office[#2].&",
+       "#Munder Difflin": "Office[#2].Company"
+      }
+     }
+    }
+   }
+  ],
+  "input": {
+   "Employers": [
+    {
+     "Name": "Michael",
+     "Role": "Manager"
+    },
+    {
+     "Name": "David",
+     "Role": "CTO"
+    }
+   ],
+   "Employees": [
+    {
+     "Name": "Oscar",
+     "Role": "Accounting"
+    },
+    {
+     "Name": "Creed",
+     "Role": "Quality assurance"
+    },
+    {
+     "Name": "Jim",
+     "Role": "Salesman"
+    }
+   ]
+  },
+  "expected": {
+   "Office": [
+    {
+     "Company": "Munder Difflin",
+     "Name": "Oscar",
+     "Role": "Accounting"
+    },
+    {
+     "Company": "Munder Difflin",
+     "Name": "Creed",
+     "Role": "Quality assurance"
+    },
+    {
+     "Company": "Munder Difflin",
+     "Name": "Jim",
+     "Role": "Salesman"
+    }
+   ]
+  }
+ },
+ {
+  "name": "guide-amp",
+  "group": "Guide examples",
+  "title": "& : reuse the matched key name",
+  "section": "ampersand",
+  "description": "\"Age\": \"&\" is the same as \"Age\": \"Age\". Keys that don't exist (fullname) write nothing.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "Example": {
+      "Age": "&",
+      "Surname": "&",
+      "fullname": "&"
+     }
+    }
+   }
+  ],
+  "input": {
+   "Example": {
+    "Name": "Thomas",
+    "Surname": "Jeremy",
+    "Age": 84
+   }
+  },
+  "expected": {
+   "Age": 84,
+   "Surname": "Jeremy"
+  }
+ },
+ {
+  "name": "guide-amp-star",
+  "group": "Guide examples",
+  "title": "* + [&] : flatten into an array",
+  "section": "ampersand",
+  "description": "The numeric keys become array indexes.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "Data": {
+      "*": {
+       "*": "[&]"
+      }
+     }
+    }
+   }
+  ],
+  "input": {
+   "Data": [
+    {
+     "0": "Name"
+    },
+    {
+     "1": "Surname",
+     "2": "Fullname"
+    },
+    {
+     "3": "Age",
+     "4": "Email",
+     "5": "Phone number"
+    },
+    {
+     "6": "Gender"
+    }
+   ]
+  },
+  "expected": [
+   "Name",
+   "Surname",
+   "Fullname",
+   "Age",
+   "Email",
+   "Phone number",
+   "Gender"
+  ]
+ },
+ {
+  "name": "guide-amp1",
+  "group": "Guide examples",
+  "title": "[&1] : index from one level up",
+  "section": "ampersand",
+  "description": "Values are grouped by the index of their parent element.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "Data": {
+      "*": {
+       "*": "[&1]"
+      }
+     }
+    }
+   }
+  ],
+  "input": {
+   "Data": [
+    {
+     "0": "Name"
+    },
+    {
+     "1": "Surname",
+     "2": "Fullname"
+    },
+    {
+     "3": "Age",
+     "4": "Email",
+     "5": "Phone number"
+    },
+    {
+     "6": "Gender"
+    }
+   ]
+  },
+  "expected": [
+   "Name",
+   [
+    "Surname",
+    "Fullname"
+   ],
+   [
+    "Age",
+    "Email",
+    "Phone number"
+   ],
+   "Gender"
+  ]
+ },
+ {
+  "name": "guide-dollar",
+  "group": "Guide examples",
+  "title": "$ : keys as values",
+  "section": "dollar",
+  "description": "Writes the key names (not the values) into a list.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "Info": {
+      "*": {
+       "$": "[]"
+      }
+     }
+    }
+   }
+  ],
+  "input": {
+   "Info": {
+    "Name": "Marshal",
+    "Surname": "Aldrin",
+    "Age": 28,
+    "Work": "Lawyer"
+   }
+  },
+  "expected": [
+   "Name",
+   "Surname",
+   "Age",
+   "Work"
+  ]
+ },
+ {
+  "name": "guide-mdb",
+  "group": "Guide examples",
+  "title": "modify-default-beta: add a field to every element",
+  "section": "beta",
+  "description": "Adds Hospital to every doctor without touching the other fields.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "modify-default-beta",
+    "spec": {
+     "Doctors": {
+      "*": {
+       "Hospital": "Princeboro-Plainston"
+      }
+     }
+    }
+   }
+  ],
+  "input": {
+   "Doctors": [
+    {
+     "Fullname": "Gregory Wilson",
+     "Average Patients": 5
+    },
+    {
+     "Fullname": "James Cuddy",
+     "Average Patients": 2
+    },
+    {
+     "Fullname": "Lisa House",
+     "Average Patients": 4
+    }
+   ]
+  },
+  "expected": {
+   "Doctors": [
+    {
+     "Fullname": "Gregory Wilson",
+     "Average Patients": 5,
+     "Hospital": "Princeboro-Plainston"
+    },
+    {
+     "Fullname": "James Cuddy",
+     "Average Patients": 2,
+     "Hospital": "Princeboro-Plainston"
+    },
+    {
+     "Fullname": "Lisa House",
+     "Average Patients": 4,
+     "Hospital": "Princeboro-Plainston"
+    }
+   ]
+  }
+ },
+ {
+  "name": "guide-mdb-shift",
+  "group": "Guide examples",
+  "title": "Same result with shift",
+  "section": "beta",
+  "description": "The equivalent shift spec: copy every field and add the constant with #.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "Doctors": {
+      "*": {
+       "*": "Doctors[&1].&0",
+       "#Princeboro-Plainston": "Doctors[&1].Hospital"
+      }
+     }
+    }
+   }
+  ],
+  "input": {
+   "Doctors": [
+    {
+     "Fullname": "Gregory Wilson",
+     "Average Patients": 5
+    },
+    {
+     "Fullname": "James Cuddy",
+     "Average Patients": 2
+    },
+    {
+     "Fullname": "Lisa House",
+     "Average Patients": 4
+    }
+   ]
+  },
+  "expected": {
+   "Doctors": [
+    {
+     "Fullname": "Gregory Wilson",
+     "Average Patients": 5,
+     "Hospital": "Princeboro-Plainston"
+    },
+    {
+     "Fullname": "James Cuddy",
+     "Average Patients": 2,
+     "Hospital": "Princeboro-Plainston"
+    },
+    {
+     "Fullname": "Lisa House",
+     "Average Patients": 4,
+     "Hospital": "Princeboro-Plainston"
+    }
+   ]
+  }
+ },
+ {
+  "name": "guide-mob",
+  "group": "Guide examples",
+  "title": "modify-overwrite-beta: change one element",
+  "section": "beta",
+  "description": "Overwrites Occupation in the third element ([2]) of Family.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "modify-overwrite-beta",
+    "spec": {
+     "Family": {
+      "[2]": {
+       "Occupation": "Scientist"
+      }
+     }
+    }
+   }
+  ],
+  "input": {
+   "Family": [
+    {
+     "Name": "Peter Swanson",
+     "Occupation": "Safety Inspector"
+    },
+    {
+     "Name": "Lois Brown",
+     "Occupation": "Piano Teacher"
+    },
+    {
+     "Name": "Stewie Quagmire",
+     "Occupation": "Student"
+    }
+   ]
+  },
+  "expected": {
+   "Family": [
+    {
+     "Name": "Peter Swanson",
+     "Occupation": "Safety Inspector"
+    },
+    {
+     "Name": "Lois Brown",
+     "Occupation": "Piano Teacher"
+    },
+    {
+     "Name": "Stewie Quagmire",
+     "Occupation": "Scientist"
+    }
+   ]
+  }
+ },
+ {
+  "name": "guide-functions",
+  "group": "Guide examples",
+  "title": "modify-overwrite-beta: all the functions",
+  "section": "beta",
+  "description": "Every number, string, list and type function of the guide in one spec. Note that wrongSort does not appear.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "modify-overwrite-beta",
+    "spec": {
+     "intSum": "=intSum(2,3,4,21)",
+     "doubleSum": "=doubleSum(2.5,3.2,4.1,20.2)",
+     "avg": "=avg(-2.1,40,3.1,110,-1)",
+     "sortnum": "=sort(2,4,1,-5,102,6)",
+     "min": "=min(21,4,5,3)",
+     "max": "=max(21,4,5,3)",
+     "abs": "=abs(-22,5,-3.3421)",
+     "divide": "=divide(12,4)",
+     "divideAndRound": "=divideAndRound(1,13,4)",
+     "concat": "=concat('Hello ', 'World ', 0)",
+     "join": "=join('-',1,2,'3','four')",
+     "split": "=split('-','a-b-c-de')",
+     "trim": "=trim('   Hello World !    ')",
+     "substring": "=substring('Hello World!',0,5)",
+     "toLower": "=toLower('HELLO MY NAME IS')",
+     "toUpper": "=toUpper('what?')",
+     "leftPad": "=leftPad('Slim',6,'_')",
+     "rightPad": "=rightPad('Shady',6,'_')",
+     "firstElement": "=firstElement(9,4,1,6,'hello',true)",
+     "lastElement": "=lastElement(9,4,1,6,'hello',true)",
+     "size": "=size(9,4,1,6,'hello',true)",
+     "wrongSort": "=sort('Hello ', 'World ', 0)",
+     "sort2": "=sort(9,8,7,6,5)",
+     "toInteger": "=toInteger('8','2.435','word')",
+     "toDouble": "=toDouble('8','2.435','word')",
+     "toLong": "=toLong('834783632873','word')",
+     "toString": "=toString(1, null, true)",
+     "toBoolean": "=toBoolean('0',1,'true')"
+    }
+   }
+  ],
+  "input": {},
+  "expected": {
+   "intSum": 30,
+   "doubleSum": 30.0,
+   "avg": 30.0,
+   "sortnum": [
+    -5,
+    1,
+    2,
+    4,
+    6,
+    102
+   ],
+   "min": 3,
+   "max": 21,
+   "abs": [
+    22,
+    5,
+    3.3421
+   ],
+   "divide": 3.0,
+   "divideAndRound": 3.3,
+   "concat": "Hello World 0",
+   "join": "1-2-3-four",
+   "split": [
+    "a",
+    "b",
+    "c",
+    "de"
+   ],
+   "trim": "Hello World !",
+   "substring": "Hello",
+   "toLower": "hello my name is",
+   "toUpper": "WHAT?",
+   "leftPad": "__Slim",
+   "rightPad": "Shady_",
+   "firstElement": 9,
+   "lastElement": true,
+   "size": 6,
+   "sort2": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "toInteger": [
+    8,
+    2,
+    "word"
+   ],
+   "toDouble": [
+    8.0,
+    2.435,
+    "word"
+   ],
+   "toLong": [
+    834783632873,
+    "word"
+   ],
+   "toString": [
+    "1",
+    "null",
+    "true"
+   ],
+   "toBoolean": [
+    "0",
+    1,
+    true
+   ]
+  }
+ },
+ {
+  "name": "guide-index",
+  "group": "Guide examples",
+  "title": "[n] : read an array element",
+  "section": "beta",
+  "description": "@(1,test[3]) reads the fourth element; a missing index (18) writes nothing.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "modify-overwrite-beta",
+    "spec": {
+     "firstIndex": "@(1,test[0])",
+     "randomIndex": "@(1,test[3])",
+     "outOfLength": "@(1,test[18])"
+    }
+   }
+  ],
+  "input": {
+   "test": [
+    null,
+    3,
+    "test",
+    5,
+    true,
+    100
+   ]
+  },
+  "expected": {
+   "test": [
+    null,
+    3,
+    "test",
+    5,
+    true,
+    100
+   ],
+   "firstIndex": null,
+   "randomIndex": 5
+  }
+ },
+ {
+  "name": "guide-size1",
+  "group": "Guide examples",
+  "title": "=size() of a list",
+  "section": "beta",
+  "description": "Size of the test array.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "modify-overwrite-beta",
+    "spec": {
+     "test": "=size(@(1,test))"
+    }
+   }
+  ],
+  "input": {
+   "test": [
+    {
+     "0": 1,
+     "2": "3"
+    },
+    {
+     "1": true
+    },
+    {
+     "three": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    }
+   ]
+  },
+  "expected": {
+   "test": 3
+  }
+ },
+ {
+  "name": "guide-size2",
+  "group": "Guide examples",
+  "title": "=size() of an object",
+  "section": "beta",
+  "description": "Number of keys of the first element.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "modify-overwrite-beta",
+    "spec": {
+     "test": "=size(@(1,test[0]))"
+    }
+   }
+  ],
+  "input": {
+   "test": [
+    {
+     "0": 1,
+     "2": "3"
+    },
+    {
+     "1": true
+    },
+    {
+     "three": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    }
+   ]
+  },
+  "expected": {
+   "test": 2
+  }
+ },
+ {
+  "name": "guide-size3",
+  "group": "Guide examples",
+  "title": "=size() of a nested list",
+  "section": "beta",
+  "description": "Size of test[2].three.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "modify-overwrite-beta",
+    "spec": {
+     "test": "=size(@(1,test[2].three))"
+    }
+   }
+  ],
+  "input": {
+   "test": [
+    {
+     "0": 1,
+     "2": "3"
+    },
+    {
+     "1": true
+    },
+    {
+     "three": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    }
+   ]
+  },
+  "expected": {
+   "test": 5
+  }
+ },
+ {
+  "name": "guide-squash",
+  "group": "Guide examples",
+  "title": "=recursivelySquashNulls",
+  "section": "beta",
+  "description": "Removes every null, at any depth.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "modify-overwrite-beta",
+    "spec": {
+     "test": "=recursivelySquashNulls"
+    }
+   }
+  ],
+  "input": {
+   "test": {
+    "name": "chka",
+    "surname": null,
+    "other": {
+     "toBeCancelled": null
+    }
+   }
+  },
+  "expected": {
+   "test": {
+    "name": "chka",
+    "other": {}
+   }
+  }
+ },
+ {
+  "name": "guide-underscore",
+  "group": "Guide examples",
+  "title": "_ prefix: add only if missing",
+  "section": "beta",
+  "description": "\"_test\" adds test only to the element that doesn't have it.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "modify-overwrite-beta",
+    "spec": {
+     "tests": {
+      "*": {
+       "_test": "undefined"
+      }
+     }
+    }
+   }
+  ],
+  "input": {
+   "tests": [
+    {
+     "test": "done",
+     "result": 1
+    },
+    {
+     "test": "not done",
+     "result": 0
+    },
+    {
+     "result": null
+    }
+   ]
+  },
+  "expected": {
+   "tests": [
+    {
+     "test": "done",
+     "result": 1
+    },
+    {
+     "test": "not done",
+     "result": 0
+    },
+    {
+     "result": null,
+     "test": "undefined"
+    }
+   ]
+  }
+ },
+ {
+  "name": "guide-ex1",
+  "group": "Exercises",
+  "title": "Exercise 1",
+  "section": "exercises",
+  "description": "Merge Employers and Employees into Office and add the Company field.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "Employers": {
+      "*": "Office[]"
+     },
+     "Employees": {
+      "*": "Office[]"
+     }
+    }
+   },
+   {
+    "operation": "shift",
+    "spec": {
+     "Office": {
+      "*": {
+       "Name": "Office[#2].&",
+       "Role": "Office[#2].&",
+       "#Munder Difflin": "Office[#2].Company"
+      }
+     }
+    }
+   }
+  ],
+  "input": {
+   "Employers": [
+    {
+     "Name": "Michael",
+     "Role": "Manager"
+    },
+    {
+     "Name": "David",
+     "Role": "CTO"
+    }
+   ],
+   "Employees": [
+    {
+     "Name": "Oscar",
+     "Role": "Accounting"
+    },
+    {
+     "Name": "Creed",
+     "Role": "Quality assurance"
+    },
+    {
+     "Name": "Jim",
+     "Role": "Salesman"
+    }
+   ]
+  },
+  "expected": {
+   "Office": [
+    {
+     "Company": "Munder Difflin",
+     "Name": "Michael",
+     "Role": "Manager"
+    },
+    {
+     "Company": "Munder Difflin",
+     "Name": "David",
+     "Role": "CTO"
+    },
+    {
+     "Company": "Munder Difflin",
+     "Name": "Oscar",
+     "Role": "Accounting"
+    },
+    {
+     "Company": "Munder Difflin",
+     "Name": "Creed",
+     "Role": "Quality assurance"
+    },
+    {
+     "Company": "Munder Difflin",
+     "Name": "Jim",
+     "Role": "Salesman"
+    }
+   ]
+  }
+ },
+ {
+  "name": "guide-ex2",
+  "group": "Exercises",
+  "title": "Exercise 2",
+  "section": "exercises",
+  "description": "Copy the root Company into every user and drop the ID.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "Users": {
+      "*": {
+       "@(0,Fullname)": "Users.[&].Fullname",
+       "@(2,Company)": "Users.[&].Company"
+      }
+     }
+    }
+   }
+  ],
+  "input": {
+   "Users": [
+    {
+     "Fullname": "Ted Stinson",
+     "ID": "1"
+    },
+    {
+     "Fullname": "Robin Mosby",
+     "ID": "2"
+    },
+    {
+     "Fullname": "Barney Eriksen",
+     "ID": "3"
+    }
+   ],
+   "Company": "Mymih"
+  },
+  "expected": {
+   "Users": [
+    {
+     "Fullname": "Ted Stinson",
+     "Company": "Mymih"
+    },
+    {
+     "Fullname": "Robin Mosby",
+     "Company": "Mymih"
+    },
+    {
+     "Fullname": "Barney Eriksen",
+     "Company": "Mymih"
+    }
+   ]
+  }
+ },
+ {
+  "name": "guide-ex3",
+  "group": "Exercises",
+  "title": "Exercise 3",
+  "section": "exercises",
+  "description": "Separate first-level keys from the nested ones.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "Info": {
+      "*": {
+       "*": {
+        "*": {
+         "$1": "other.[]"
+        }
+       },
+       "$": "scalars[]"
+      }
+     }
+    }
+   }
+  ],
+  "input": {
+   "Info": {
+    "Name": "Marshal",
+    "Surname": "Aldrin",
+    "Age": 28,
+    "Work": {
+     "Employed": false,
+     "Job": "none"
+    }
+   }
+  },
+  "expected": {
+   "scalars": [
+    "Name",
+    "Surname",
+    "Age",
+    "Work"
+   ],
+   "other": [
+    "Employed",
+    "Job"
+   ]
+  }
+ },
+ {
+  "name": "guide-ex4",
+  "group": "Exercises",
+  "title": "Exercise 4",
+  "section": "exercises",
+  "description": "Extract properties.specific of every feature into a root array.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "features": {
+      "*": {
+       "properties": {
+        "specific": "[]"
+       }
+      }
+     }
+    }
+   }
+  ],
+  "input": {
+   "features": [
+    {
+     "id": "1",
+     "type": "String",
+     "others": {
+      "type": "Integer",
+      "size": null
+     },
+     "properties": {
+      "specific": {
+       "firstKey": {
+        "id": 1,
+        "externalId": "5001",
+        "name": "Johnathan",
+        "age": 23,
+        "group": "First",
+        "alive": true
+       },
+       "secondKey": {
+        "id": 1,
+        "randomVal": "1s4726f32Q9",
+        "ecc": "etera",
+        "timestamp": "2024-05-13T13:56:53.119Z"
+       },
+       "list": []
+      }
+     }
+    },
+    {
+     "id": "2",
+     "type": "Double",
+     "others": {
+      "type": "Integer",
+      "size": 3
+     },
+     "properties": {
+      "specific": {
+       "firstKey": {
+        "id": 2,
+        "externalId": "5002",
+        "name": "Joseph",
+        "age": 19,
+        "group": "Second",
+        "alive": true
+       },
+       "secondKey": {
+        "id": 1,
+        "randomVal": "893y4h3a39E2",
+        "ecc": "etera",
+        "timestamp": "2024-10-01T04:15:33.109Z"
+       },
+       "list": []
+      }
+     }
+    }
+   ]
+  },
+  "expected": [
+   {
+    "firstKey": {
+     "id": 1,
+     "externalId": "5001",
+     "name": "Johnathan",
+     "age": 23,
+     "group": "First",
+     "alive": true
+    },
+    "secondKey": {
+     "id": 1,
+     "randomVal": "1s4726f32Q9",
+     "ecc": "etera",
+     "timestamp": "2024-05-13T13:56:53.119Z"
+    },
+    "list": []
+   },
+   {
+    "firstKey": {
+     "id": 2,
+     "externalId": "5002",
+     "name": "Joseph",
+     "age": 19,
+     "group": "Second",
+     "alive": true
+    },
+    "secondKey": {
+     "id": 1,
+     "randomVal": "893y4h3a39E2",
+     "ecc": "etera",
+     "timestamp": "2024-10-01T04:15:33.109Z"
+    },
+    "list": []
+   }
+  ]
+ },
+ {
+  "name": "guide-ex5",
+  "group": "Exercises",
+  "title": "Exercise 5",
+  "section": "exercises",
+  "description": "Turn the info string into lists of language, vote and level.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "modify-overwrite-beta",
+    "spec": {
+     "*": {
+      "list": "=split(',',@(1,info))"
+     }
+    }
+   },
+   {
+    "operation": "shift",
+    "spec": {
+     "*": {
+      "*": "&1.&",
+      "list": {
+       "*": "&2.el[].a"
+      }
+     }
+    }
+   },
+   {
+    "operation": "modify-overwrite-beta",
+    "spec": {
+     "*": {
+      "el": {
+       "*": {
+        "i": "=split(':',@(1,a))"
+       }
+      }
+     }
+    }
+   },
+   {
+    "operation": "shift",
+    "spec": {
+     "*": {
+      "*": "[&1].&",
+      "el": {
+       "*": {
+        "@(0,i[1])": "[&3].@(0,i[0])[]"
+       }
+      }
+     }
+    }
+   },
+   {
+    "operation": "remove",
+    "spec": {
+     "*": {
+      "info": ""
+     }
+    }
+   }
+  ],
+  "input": [
+   {
+    "id": 345,
+    "name": "Edd",
+    "birthday": "20/09/99",
+    "info": null
+   },
+   {
+    "id": 634,
+    "name": "Ed",
+    "birthday": "16/08/98",
+    "info": "language:english,vote:F,level:C1"
+   },
+   {
+    "id": 809,
+    "name": "Eddie",
+    "birthday": "29/07/97",
+    "info": "language:english,vote:D,level:C2,language:french,vote:F,level:A2"
+   }
+  ],
+  "expected": [
+   {
+    "id": 345,
+    "name": "Edd",
+    "birthday": "20/09/99"
+   },
+   {
+    "id": 634,
+    "name": "Ed",
+    "birthday": "16/08/98",
+    "language": [
+     "english"
+    ],
+    "vote": [
+     "F"
+    ],
+    "level": [
+     "C1"
+    ]
+   },
+   {
+    "id": 809,
+    "name": "Eddie",
+    "birthday": "29/07/97",
+    "language": [
+     "english",
+     "french"
+    ],
+    "vote": [
+     "D",
+     "F"
+    ],
+    "level": [
+     "C2",
+     "A2"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "na-shift-basics",
+  "group": "More examples",
+  "title": "Shift basics: rename, *, &1 and $",
+  "section": null,
+  "description": "Renames and moves fields; * matches variable keys and &1 reuses them; $ writes the key name.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "rating": {
+      "primary": {
+       "value": "Rating",
+       "max": "RatingRange"
+      },
+      "*": {
+       "value": "SecondaryRatings.&1.Value",
+       "max": "SecondaryRatings.&1.Range",
+       "$": "SecondaryRatings.&1.Id"
+      }
+     }
+    }
+   }
+  ],
+  "input": {
+   "rating": {
+    "primary": {
+     "value": 3,
+     "max": 5
+    },
+    "quality": {
+     "value": 3,
+     "max": 7
+    },
+    "sharpness": {
+     "value": 4,
+     "max": 5
+    }
+   },
+   "unused": "this field is not in the spec, so it disappears"
+  },
+  "expected": {
+   "Rating": 3,
+   "RatingRange": 5,
+   "SecondaryRatings": {
+    "quality": {
+     "Id": "quality",
+     "Value": 3,
+     "Range": 7
+    },
+    "sharpness": {
+     "Id": "sharpness",
+     "Value": 4,
+     "Range": 5
+    }
+   }
+  }
+ },
+ {
+  "name": "na-arrays",
+  "group": "More examples",
+  "title": "Shift on arrays: [], [&1] and @",
+  "section": null,
+  "description": "[] appends, [&1] keeps the index, @ copies the whole element.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "orderId": "order.id",
+     "items": {
+      "*": {
+       "sku": "order.lines[&1].code",
+       "qty": "order.lines[&1].quantity",
+       "tags": {
+        "*": "allTags[]"
+       }
+      }
+     }
+    }
+   }
+  ],
+  "input": {
+   "orderId": "A-100",
+   "items": [
+    {
+     "sku": "X1",
+     "qty": 2,
+     "tags": [
+      "new",
+      "promo"
+     ]
+    },
+    {
+     "sku": "Y7",
+     "qty": 1,
+     "tags": [
+      "outlet"
+     ]
+    }
+   ]
+  },
+  "expected": {
+   "order": {
+    "id": "A-100",
+    "lines": [
+     {
+      "code": "X1",
+      "quantity": 2
+     },
+     {
+      "code": "Y7",
+      "quantity": 1
+     }
+    ]
+   },
+   "allTags": [
+    "new",
+    "promo",
+    "outlet"
+   ]
+  }
+ },
+ {
+  "name": "na-chain",
+  "group": "More examples",
+  "title": "A full chain",
+  "section": null,
+  "description": "shift + default + modify-overwrite-beta (functions) + remove, one step after the other.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "customer": {
+      "first": "client.name",
+      "last": "client.surname",
+      "email": "client.email"
+     },
+     "internalNote": "note"
+    }
+   },
+   {
+    "operation": "default",
+    "spec": {
+     "client": {
+      "country": "US"
+     },
+     "source": "nifi"
+    }
+   },
+   {
+    "operation": "modify-overwrite-beta",
+    "spec": {
+     "client": {
+      "fullName": "=concat(@(1,name),' ',@(1,surname))",
+      "email": "=toLower"
+     }
+    }
+   },
+   {
+    "operation": "remove",
+    "spec": {
+     "note": ""
+    }
+   }
+  ],
+  "input": {
+   "customer": {
+    "first": "John",
+    "last": "Smith",
+    "email": "John.Smith@Example.COM"
+   },
+   "internalNote": "do not send"
+  },
+  "expected": {
+   "client": {
+    "name": "John",
+    "surname": "Smith",
+    "email": "john.smith@example.com",
+    "country": "US",
+    "fullName": "John Smith"
+   },
+   "source": "nifi"
+  }
+ },
+ {
+  "name": "na-map-to-list",
+  "group": "More examples",
+  "title": "From an object to a list of key/value pairs",
+  "section": null,
+  "description": "$ takes the key, @ takes the value.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "shift",
+    "spec": {
+     "attributes": {
+      "*": {
+       "$": "attributes[#2].name",
+       "@": "attributes[#2].value"
+      }
+     }
+    }
+   }
+  ],
+  "input": {
+   "attributes": {
+    "color": "red",
+    "size": "M"
+   }
+  },
+  "expected": {
+   "attributes": [
+    {
+     "name": "color",
+     "value": "red"
+    },
+    {
+     "name": "size",
+     "value": "M"
+    }
+   ]
+  }
+ },
+ {
+  "name": "na-cardinality",
+  "group": "More examples",
+  "title": "Cardinality on real data",
+  "section": null,
+  "description": "ONE keeps the first e-mail, MANY turns the phone number into a list.",
+  "dsl": "jolt-transform-chain",
+  "spec": [
+   {
+    "operation": "cardinality",
+    "spec": {
+     "email": "ONE",
+     "phone": "MANY"
+    }
+   }
+  ],
+  "input": {
+   "email": [
+    "first@example.com",
+    "second@example.com"
+   ],
+   "phone": "+39 02 1234567"
+  },
+  "expected": {
+   "email": "first@example.com",
+   "phone": [
+    "+39 02 1234567"
+   ]
+  }
+ }
+]
