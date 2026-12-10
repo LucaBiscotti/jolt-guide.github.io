@@ -1,55 +1,64 @@
-# Jolt Guide for Apache NiFi
+# JOLT Guide for Apache NiFi
 
-Welcome to my Jolt Guide for Apache NiFi! This repository provides a comprehensive and practical guide to using Jolt for transforming JSON data within Apache NiFi.
+[![Read the guide](https://img.shields.io/badge/read-the%20guide-1c7ed6)](https://lucabiscotti.github.io/jolt-guide.github.io/)
+[![Open the playground](https://img.shields.io/badge/try-JOLT%20Playground-2f9e44)](https://lucabiscotti.github.io/jolt-guide.github.io/playground.html)
+[![License: CC BY 4.0](https://img.shields.io/badge/license-CC%20BY%204.0-lightgrey)](https://creativecommons.org/licenses/by/4.0/)
+[![GitHub stars](https://img.shields.io/github/stars/LucaBiscotti/jolt-guide.github.io?style=social)](https://github.com/LucaBiscotti/jolt-guide.github.io/stargazers)
 
-## Description
+[![JOLT Guide – learn JOLT for Apache NiFi, then test your specs live in the browser](og-image.png)](https://lucabiscotti.github.io/jolt-guide.github.io/)
 
-This guide was created to help you understand and master Jolt, a powerful JSON transformation library, in conjunction with Apache NiFi.
+A practical, example-driven guide to **JOLT** (JSON-to-JSON transformation) in **Apache NiFi**: the
+`JoltTransformJSON` and `JoltTransformRecord` processors, every operation, every wildcard, exercises with
+solutions, and an **in-browser playground** that shows, key by key, what your spec reads and writes.
 
-It includes practical examples, detailed explanations, useful tips, and interactive tools to make learning and working with Jolt easier than ever.
+**👉 [Read the guide](https://lucabiscotti.github.io/jolt-guide.github.io/)** ·
+**🧪 [Open the JOLT Playground](https://lucabiscotti.github.io/jolt-guide.github.io/playground.html)**
 
-## Guide Link
+## What you will learn
 
-You can access the complete guide here:
+- **Getting started in NiFi**: where to write a spec, the processor properties, the *Advanced* window.
+- **Operations**: `shift`, `default`, `remove`, `sort`, `cardinality`, and the beta operations
+  `modify-overwrite-beta` and `modify-default-beta` with their functions (`=concat`, `=split`, `=toInteger`,
+  `=size`, `=join`, `=substring`…), including NiFi Expression Language inside a spec.
+- **Wildcards**: `*`, `@`, `#`, `&`, `$` explained with small input → spec → output examples.
+- **Exercises** with input, expected output and solution.
 
-[Jolt Guide for Apache NiFi](https://lucabiscotti.github.io/jolt-guide.github.io/)
+Every example in the guide has been run through a JOLT engine and checked against its expected output.
 
-## Guide Contents
+## JOLT Playground
 
-- **Introduction to Jolt**: What Jolt is and why to use it.
-- **Transformation Examples**: Practical examples of JSON transformations using Jolt.
-- **Best Practices**: Tips and recommended practices for using Jolt effectively.
-- **Troubleshooting**: How to solve common problems you may encounter.
-- **Jolt Playground**: An interactive environment to experiment with Jolt transformations.
+Paste an input and a spec, and the playground runs the transformation **in your browser** (nothing is sent to a
+server). Click any part of the spec to see which input keys it matches and where it writes in the output. It
+comes with every example and exercise of the guide ready to load, and a share link that carries input, spec and
+expected output, so you can send a transformation to a colleague.
 
-## 🆕 New: Jolt Playground
+## Quick example
 
-The guide now features a completely redesigned **Jolt Playground**, built to make experimenting with Jolt transformations easier and more intuitive.
+Rename and move fields with `shift`:
 
-The new interface provides a clearer and more user-friendly experience, helping you understand how transformations work without having to struggle with a complex setup.
+```json
+// input
+{ "user": { "first": "Ada", "last": "Lovelace" } }
 
-You can experiment with JSON input and Jolt specifications, test transformations, and immediately inspect the results — all in one place.
+// spec
+[ { "operation": "shift", "spec": { "user": { "first": "name", "last": "surname" } } } ]
 
-*More intuitive, easier to use, and designed to make learning Jolt a smoother experience.*
+// output
+{ "name": "Ada", "surname": "Lovelace" }
+```
 
-## How to Contribute
+[Try it in the playground →](https://lucabiscotti.github.io/jolt-guide.github.io/playground.html)
 
-If you would like to contribute to this guide, you are welcome! You can fork the repository, make your changes, and submit a pull request.
+## Contributing
+
+Found an error or a case the guide does not cover? Open an
+[issue](https://github.com/LucaBiscotti/jolt-guide.github.io/issues) or a pull request. If the guide helped you,
+a ⭐ helps other NiFi users find it.
 
 ## License
 
-This guide is released under the MIT License. See the LICENSE file for more details.
-
-## Contact
-
-For questions or suggestions, feel free to open an issue in this repository.
-
-Thank you for using this guide!
-
----
+The guide is released under
+[Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+The playground's JOLT engine (`playground/py/pyjolt`) keeps its own license, in that folder.
 
 **Author**: Luca Biscotti
-
----
-
-I hope this guide helps you learn and use Jolt in Apache NiFi. Happy reading and happy data transformation!
